@@ -617,6 +617,8 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
  navigator.serviceWorker.register("sw.js").then(reg=>{
   const show=w=>{const t=$("upd2");t.hidden=false;t.onclick=()=>{t.textContent="Actualizando…";w.postMessage("actualizar")}};
   if(reg.waiting&&navigator.serviceWorker.controller)show(reg.waiting);
+  /* en iPhone/Android la app instalada se "despierta" sin recargar: busca versión nueva al volver a ella y cada 30 min */
+  const chk=()=>{if(navigator.onLine)reg.update().catch(()=>{})};document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()});window.addEventListener("focus",chk);window.addEventListener("online",chk);setInterval(chk,30*60*1000);chk();
   reg.addEventListener("updatefound",()=>{const w=reg.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)show(w)})});
   setInterval(()=>reg.update().catch(()=>{}),36e5);
  }).catch(()=>{});
