@@ -408,6 +408,11 @@ const LBK=[["Europa",54,20],["Asia",45,90],["África",5,20],["América del Norte
 const CCC=["#dce9d3","#e6eed8","#d3e4d0","#e9efdc","#d9e7d8","#e2ebd2"];
 const lb=(t,la,lo,c)=>L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:"lb "+c,html:"<span>"+esc(t)+"</span>",iconSize:null})});
 function zc(){const z=mapa.getZoom(),el=$("map");el.classList.remove("z0","z1","z2","z3");el.classList.add(z<3?"z0":z<5?"z1":z<7?"z2":"z3")}
+/* evita que los nombres se pisen: se dibujan por orden de importancia y se ocultan los que chocan */
+function declutter(){const el=$("map");if(!el)return;const P0={"lb-k":0,"lb-c":1,"lb-a":2,"lb-p":3};
+ const L=[...el.querySelectorAll(".lb")].map(x=>({x,p:P0[[...x.classList].find(c=>c in P0)]??9})).sort((p,q)=>p.p-q.p);const kept=[];
+ L.forEach(({x})=>{x.classList.remove("oc");const s=x.firstChild;if(!s)return;const r=s.getBoundingClientRect();if(!r.width)return;
+  const hit=kept.some(k=>r.left<k.right+6&&r.right>k.left-6&&r.top<k.bottom+3&&r.bottom>k.top-3);if(hit)x.classList.add("oc");else kept.push(r)})}
 async function iniciaMapa(){
  if(mapa){mapa.invalidateSize();return}
  const el=$("map");if(!window.L||!window.topojson){el.innerHTML='<p class="it" style="padding:20px">No se pudo cargar el mapa.</p>';return}
@@ -422,7 +427,7 @@ async function iniciaMapa(){
   L.geoJSON(pr).eachLayer(l=>{const c=l.getBounds().getCenter();lbls.addLayer(lb(l.feature.properties.name.split("/")[0],c.lat,c.lng,"lb-p"))});
  }catch(e){}
  LBC.forEach(([t,la,lo])=>lbls.addLayer(lb(t,la,lo,"lb-c")));LBK.forEach(([t,la,lo])=>lbls.addLayer(lb(t,la,lo,"lb-k")));
- lbls.addTo(mapa);mapa.on("zoomend",zc);zc();
+ lbls.addTo(mapa);mapa.on("zoomend",()=>{zc();declutter()});mapa.on("moveend",declutter);zc();setTimeout(declutter,50);
  capa=L.layerGroup().addTo(mapa);dibujaPuntos();
 }
 function dibujaPuntos(aj){
