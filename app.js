@@ -423,11 +423,11 @@ async function iniciaMapa(){
   const pr=topojson.feature(t,t.objects.provinces),ca=topojson.feature(t,t.objects.autonomous_regions);
   let n=0;const lc=L.geoJSON(ca,{style:()=>({color:"#7e9a7f",weight:1.3,fillColor:CCC[(n++)%CCC.length],fillOpacity:1}),interactive:false}).addTo(mapa);
   L.geoJSON(pr,{style:{color:"#9fb39d",weight:.6,dashArray:"2 3",fill:false},interactive:false}).addTo(mapa);
-  lc.eachLayer(l=>{const nmr=l.feature.properties.name.split("/")[0].replace("Ciudad Autónoma de ","").replace("Comunidad Foral de ","").replace("Comunidad de ","").replace("Principado de ","").replace("Región de ","");if(/Gibraltar/.test(nmr))return;const c=l.getBounds().getCenter();lbls.addLayer(lb(nmr,c.lat,c.lng,"lb-a"))});
-  L.geoJSON(pr).eachLayer(l=>{const c=l.getBounds().getCenter();lbls.addLayer(lb(l.feature.properties.name.split("/")[0],c.lat,c.lng,"lb-p"))});
+  const NA=new Set();lc.eachLayer(l=>{const nmr=l.feature.properties.name.split("/")[0].replace("Ciudad Autónoma de ","").replace("Comunidad Foral de ","").replace("Comunidad de ","").replace("Principado de ","").replace("Región de ","");if(/Gibraltar/.test(nmr))return;NA.add(nmr.toLowerCase());const c=l.getBounds().getCenter();lbls.addLayer(lb(nmr,c.lat,c.lng,"lb-a"))});
+  L.geoJSON(pr).eachLayer(l=>{let n=l.feature.properties.name.split("/")[0];const m=n.match(/^(.*), (.*)$/);if(m)n=m[2]+" "+m[1];if(NA.has(n.toLowerCase())||/Balears|Baleares/.test(n))return;const c=l.getBounds().getCenter();lbls.addLayer(lb(n,c.lat,c.lng,"lb-p"))});
  }catch(e){}
  LBC.forEach(([t,la,lo])=>lbls.addLayer(lb(t,la,lo,"lb-c")));LBK.forEach(([t,la,lo])=>lbls.addLayer(lb(t,la,lo,"lb-k")));
- lbls.addTo(mapa);mapa.on("zoomend",()=>{zc();declutter()});mapa.on("moveend",declutter);zc();setTimeout(declutter,50);
+ lbls.addTo(mapa);mapa.on("zoomend",()=>{zc();declutter();setTimeout(declutter,120)});mapa.on("moveend",()=>{declutter();setTimeout(declutter,120)});zc();setTimeout(declutter,50);
  capa=L.layerGroup().addTo(mapa);dibujaPuntos();
 }
 function dibujaPuntos(aj){
