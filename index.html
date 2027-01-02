@@ -20,7 +20,7 @@
 :root{color-scheme:light;--bg:#eef1ec;--sf:#ffffff;--sf2:#f5f7f3;--line:#e1e7de;--ink:#1c2a20;--mut:#6c7a6f;--sage:#5b8a63;--sd:#2e4a35;--sl:#e2ece0;--red:#c8463a;--exc:#cfe7c3;--com:#e3edc2;--pre:#f5e4ae;--tox:#f8d3b5;--mor:#f5c6c1;--med:#d6e1f3;--sh:0 1px 2px rgba(28,42,32,.05),0 8px 24px rgba(28,42,32,.07);--glass:rgba(255,255,255,.58);--r:24px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
-body{margin:0;background:linear-gradient(180deg,#f3f5f2 0%,#eaefe7 60%,#e3eadf 100%) fixed;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:190px}
+body{margin:0;background:linear-gradient(180deg,#f3f5f2 0%,#eaefe7 60%,#e3eadf 100%) fixed;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:110px}
 h1,h2,h3{font-family:Manrope,sans-serif;font-weight:500;line-height:1.08;letter-spacing:-.03em;margin:0 0 .35em}
 h1 em,h2 em,h3 em,.ser{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
@@ -671,15 +671,16 @@ h4{font-size:12px;letter-spacing:.02em;color:var(--sage);margin:20px 0 8px;font-
 .nav a{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:rgba(255,255,255,.75);text-decoration:none}
 .nav a svg{width:22px;height:22px}
 .nav a.on{background:var(--sd);color:#fff}
-.lensFab{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);transform:translateX(-50%);z-index:1201;width:62px;height:62px;border:0;border-radius:50%;display:grid;place-items:center;align-content:center;gap:1px;color:#fff;font:700 10px/1 Manrope,sans-serif;letter-spacing:.02em;background:linear-gradient(150deg,#5fb56d,#2f8a45);box-shadow:0 8px 22px rgba(47,138,69,.45),0 0 0 4px rgba(255,255,255,.7),inset 0 1px 0 rgba(255,255,255,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.lensFab svg{width:24px;height:24px}
-.lensFab:active{transform:translateX(-50%) scale(.93)}
+.nav{gap:4px;padding:6px}.nav a{width:48px;height:48px}
+.nav a.lensB{width:58px;height:58px;margin:-9px 1px;background:linear-gradient(150deg,#5fb56d,#2f8a45);color:#fff;box-shadow:0 8px 20px rgba(47,138,69,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.nav a.lensB svg{width:26px;height:26px}
+.nav a.lensB:active{transform:scale(.93)}
 </style>
-<button class="lensFab" id="navLens" type="button" aria-label="Abrir Google Lens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5h-5L8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Lens</span></button>
 <nav class="nav glass" id="nav" aria-label="Navegación principal">
  <a href="#inicio" data-t="" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></a>
  <a href="#catalogo" data-t="catalogo" aria-label="Catálogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0z"/><path d="M10 12v6a2 2 0 0 0 4 0v-6"/></svg></a>
  <a href="#identificar" data-t="identificar" aria-label="Identificar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+ <a href="#" data-t="lens" class="lensB" id="navLens" aria-label="Abrir Google Lens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5h-5L8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></a>
  <a href="#mapa" data-t="mapa" aria-label="Mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></a>
  <a href="#biblioteca" data-t="biblioteca" aria-label="Mi biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg></a>
 </nav>

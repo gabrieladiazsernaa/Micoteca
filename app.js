@@ -711,9 +711,6 @@ ruta();
 /* ---------- Google Lens directo a la cámara ---------- */
 function abreLens(ev){if(ev)ev.preventDefault();const ua=navigator.userAgent;
  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&"ontouchend" in document),and=/Android/.test(ua);
- /* al volver de Lens, Guzmán cae en «¿Qué te ha dicho Seek o Lens?» */
- if(location.hash!=="#identificar")location.hash="#identificar";
- setTimeout(()=>{const f=document.getElementById("nomQ");f&&f.closest(".box")&&f.closest(".box").scrollIntoView({block:"center"})},350);
  if(and){location.href="intent://lens/#Intent;scheme=googleapp;package=com.google.android.googlequicksearchbox;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox")+";end";return}
  if(ios){const t=setTimeout(()=>{if(!document.hidden)location.href="https://apps.apple.com/es/app/google/id284815942"},2200);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(t)},{once:true});location.href="googleapp://lens";return}
