@@ -133,6 +133,7 @@ function ficha(id,tab){
  dc.innerHTML=`<div class="fh">${img(s)}<button class="x glass" id="dx" aria-label="Cerrar">×</button><span class="cr">${credito(s)}</span></div>
  <div class="fb"><h3>${nm1(s)}</h3><span class="it">${s.c}${s.n.includes(",")?" · "+s.n.split(",").slice(1).join(",").trim():""}</span><br>${tag(s.e)}${tagL(z2[1])}<span class="tag o">${DIF[z2[2]]}</span>
  ${s.tox?`<div class="tox"><b>Toxicidad.</b> ${s.tox}</div>`:""}
+ ${s.e==="tox"||s.e==="mor"?`<div class="sosF"><b>Si alguien la ha comido</b><div class="tl"><a href="tel:112">Llamar al 112<small>Emergencias</small></a><a href="tel:+34915620420">91 562 04 20<small>Toxicología 24 h</small></a></div>Guarda los restos (crudos o cocinados, en papel, no en plástico), apunta a qué hora se comió y quién comió. ${s.e==="mor"?"Ve a urgencias aunque los síntomas tarden horas o parezca que mejora: en las intoxicaciones graves es lo habitual.":"No esperes a ver si se pasa."}</div>`:""}
  <div class="sab"><b>Sabías que…</b> ${z2[4]}<br><small>${z2[3]}</small></div>
  <div class="seg" role="tablist"><button data-t="0">Identificación</button><button data-t="1">Ecología</button><button data-t="2">Cocina y salud</button></div>
  <div id="ft"></div></div>`;
@@ -655,6 +656,44 @@ $("dGPS").onclick=()=>{const b=$("dGPS");b.textContent="Buscando…";gps(c=>{$("
 let yo=null;
 $("mYo").onclick=()=>{gps(c=>{if(!mapa)return;if(yo)yo.remove();yo=L.circleMarker([c.latitude,c.longitude],{radius:9,color:"#fff",weight:3,fillColor:"#2f6fd6",fillOpacity:1}).addTo(mapa).bindPopup("Estás aquí");mapa.setView([c.latitude,c.longitude],9);yo.openPopup()},m=>alert(m))};
 
+
+/* ---------- modo campo ---------- */
+{const CK="micoteca-campo",b=$("campoB");const set=on=>{document.body.classList.toggle("campo",on);b.setAttribute("aria-pressed",on);try{localStorage.setItem(CK,on?"1":"")}catch(e){}};
+ let on=false;try{on=localStorage.getItem(CK)==="1"}catch(e){}set(on);b.onclick=()=>set(!document.body.classList.contains("campo"))}
+
+/* ---------- recordatorio de copia de seguridad ---------- */
+
+function recuerdaCopia(){const box=$("bkRem");if(!box)return;let st={};try{st=JSON.parse(localStorage.getItem("micoteca-copia")||"{}")}catch(e){}
+ const n=items.length,dias=t=>t?(Date.now()-t)/864e5:1e9;
+ const nuevos=n-(st.n||0);const show=n>0&&nuevos>0&&dias(st.copia)>30&&dias(st.luego)>7;box.hidden=!show;
+ if(show)$("bkRemTx").textContent=st.copia?`Tienes ${nuevos} ${nuevos===1?"hallazgo nuevo":"hallazgos nuevos"} desde tu última copia. Si pierdes el móvil o borras la app, se pierden.`:`Tus ${n} ${n===1?"hallazgo solo está":"hallazgos solo están"} en este móvil. Si lo pierdes o borras la app, se pierden.`}
+const apuntaCopia=()=>{let st={};try{st=JSON.parse(localStorage.getItem("micoteca-copia")||"{}")}catch(e){}st.copia=Date.now();st.n=items.length;try{localStorage.setItem("micoteca-copia",JSON.stringify(st))}catch(e){}recuerdaCopia()};
+{const ex=$("bkExp").onclick;$("bkExp").onclick=()=>{ex();apuntaCopia()}}
+$("bkRemGo").onclick=()=>{$("bkExp").onclick();$("bkRem").hidden=true};
+$("bkRemX").onclick=()=>{let st={};try{st=JSON.parse(localStorage.getItem("micoteca-copia")||"{}")}catch(e){}st.luego=Date.now();try{localStorage.setItem("micoteca-copia",JSON.stringify(st))}catch(e){}$("bkRem").hidden=true};
+recuerdaCopia();
+/* ---------- avistamientos recientes cerca (iNaturalist) ---------- */
+let avC=null;
+const SCI={};S.forEach(s=>{SCI[s.c.toLowerCase()]=s.id});
+function km(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+$("avB").onclick=()=>{const tx=$("avTx"),L0=$("avL");
+ if(!navigator.onLine){tx.textContent="Sin conexión: esto necesita internet. El resto de la app funciona igual.";return}
+ tx.textContent="Buscando tu ubicación…";L0.innerHTML="";
+ gps(async c=>{tx.textContent="Buscando avistamientos…";
+  const d1=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+  const u=`https://api.inaturalist.org/v1/observations?lat=${c.latitude.toFixed(3)}&lng=${c.longitude.toFixed(3)}&radius=40&iconic_taxa=Fungi&quality_grade=research&d1=${d1}&photos=true&order_by=observed_on&order=desc&per_page=40&locale=es`;
+  try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();const R=(j.results||[]).filter(o=>o.taxon&&o.geojson);
+   if(!R.length){tx.textContent="No hay avistamientos verificados en los últimos 30 días a menos de 40 km. Prueba otro día o más cerca del monte.";return}
+   tx.textContent=`${R.length} avistamientos en los últimos 30 días a menos de 40 km. Verificados por la comunidad de iNaturalist: orientan, pero no confirman que una seta concreta sea igual.`;
+   if(mapa){if(avC)avC.remove();avC=L.layerGroup().addTo(mapa)}
+   L0.innerHTML=R.map((o,i)=>{const [lo,la]=o.geojson.coordinates,t=o.taxon,sci=(t.name||"").toLowerCase(),id=SCI[sci];
+    const foto=(o.photos[0]&&o.photos[0].url||"").replace("square","small");const nom=t.preferred_common_name||t.name;
+    if(avC)L.circleMarker([la,lo],{radius:7,color:"#fff",weight:2,fillColor:"#8a5cc2",fillOpacity:.95}).addTo(avC).bindPopup(`<b>${esc(nom)}</b><br><i>${esc(t.name)}</i><br>${esc(o.observed_on||"")}`);
+    return `<button class="av" data-i="${i}"${id?` data-id="${id}"`:""}><img src="${esc(foto)}" alt="" loading="lazy"><span><b>${esc(nom)}</b><i>${esc(t.name)}</i> · ${Math.round(km(c.latitude,c.longitude,la,lo))} km · ${o.observed_on?new Date(o.observed_on+"T12:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"}):""}${id?"<br><em>Ver ficha</em>":""}</span></button>`}).join("");
+   L0.querySelectorAll(".av").forEach(b=>b.onclick=()=>{if(b.dataset.id)ficha(b.dataset.id);else window.open("https://www.inaturalist.org/observations/"+R[+b.dataset.i].id,"_blank","noopener")});
+   if(mapa){if(yo)yo.remove();yo=L.circleMarker([c.latitude,c.longitude],{radius:9,color:"#fff",weight:3,fillColor:"#2f6fd6",fillOpacity:1}).addTo(mapa).bindPopup("Estás aquí");mapa.setView([c.latitude,c.longitude],9)}
+  }catch(e){tx.textContent="No se pudo conectar con iNaturalist. Inténtalo de nuevo en un rato."}
+ },m=>{tx.textContent=m})};
 /* ---------- nombre de Seek o Lens ---------- */
 const SYN={"rovello":"niscalo","robellon":"niscalo","saffron milk cap":"niscalo","red pine mushroom":"niscalo","boleto comestible":"boletus","hongo":"boletus","porcini":"boletus","cep":"boletus","penny bun":"boletus","king bolete":"boletus","calabaza":"boletus","cantarela":"rebozuelo","chantarela":"rebozuelo","chanterelle":"rebozuelo","girolle":"rebozuelo","girgola":"ostra","oyster mushroom":"ostra","king oyster":"cardo","perrechico":"perretxiko","seta de san jorge":"perretxiko","st george":"perretxiko","galamperna":"parasol","apagador":"parasol","parasol mushroom":"parasol","matacandil":"barbuda","shaggy ink cap":"barbuda","shaggy mane":"barbuda","lawyer":"barbuda","champinon":"agaricus","field mushroom":"agaricus","meadow mushroom":"agaricus","yellow stainer":"xanthodermus","death cap":"phalloides","fly agaric":"amuscaria","panther cap":"pantherina","caesar":"caesarea","destroying angel":"bisporigera","chicken of the woods":"laetiporus","sulphur shelf":"laetiporus","lion's mane":"hericium","melena de leon":"hericium","morel":"colmenilla","morilla":"colmenilla","false morel":"gyromitra","black trumpet":"trompeta","horn of plenty":"trompeta","hedgehog mushroom":"lengua","wood hedgehog":"lengua","black truffle":"trufa","perigord":"trufa","white truffle":"magnatum","alba truffle":"magnatum","desert truffle":"terfezia","criadilla":"terfezia","octopus stinkhorn":"clathrus","devil's fingers":"clathrus","starfish fungus":"aseroe","anemone stinkhorn":"aseroe","velvet shank":"enoki","jelly ear":"oreja","wood ear":"oreja","deadly webcap":"cortinarius","fool's webcap":"cortinarius","sickener":"emetica","devil's bolete":"satanas","satan's bolete":"satanas","bitter bolete":"felleus","slippery jack":"suillus","jack-o'-lantern":"omphalotus","jack o lantern":"omphalotus","yellow knight":"equestre","man on horseback":"equestre","grey knight":"negrilla","charcoal burner":"cyanoxantha","false chanterelle":"hygrophoropsis","woolly milkcap":"torminosus","livid pinkgill":"entoloma","common ink cap":"atramentaria","march mushroom":"marzuelo","lingzhi":"reishi","shiitake":"shiitake","enokitake":"enoki","caterpillar fungus":"cordyceps","yartsa":"cordyceps","boletus satanas":"satanas","coprinus atramentarius":"atramentaria","inocybe patouillardii":"inocybe","tricholoma flavovirens":"equestre","tricholoma auratum":"equestre","lentinus edodes":"shiitake","cordyceps sinensis":"cordyceps","ganoderma lingzhi":"reishi","lepiota procera":"parasol","rubroboletus":"satanas","boletus aereus":"aereus","lactarius vinosus":"sanguifluus","lactarius semisanguifluus":"sanguifluus","calocybe":"perretxiko","flammulina filiformis":"enoki"};
 function nombreA(txt){
@@ -688,7 +727,7 @@ const TIT=Object.fromEntries(TILES.map(([h,t])=>[h,t]));
 const ALIAS={prevision:"temporada",normas:"seguridad",normativa:"seguridad"};
 const secs=[...document.querySelectorAll("section.v")];
 let iniciado={};
-function refresca(){pintaLib();pintaSal();pintaInicio();if(location.hash==="#logros")pintaLogros();if(location.hash==="#catalogo")pinta()}
+function refresca(){if(typeof recuerdaCopia==="function")recuerdaCopia();pintaLib();pintaSal();pintaInicio();if(location.hash==="#logros")pintaLogros();if(location.hash==="#catalogo")pinta()}
 let cur=null;const POS={};
 function ruta(){
  if(cur!==null)POS[cur]=window.scrollY;
